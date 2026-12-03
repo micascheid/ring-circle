@@ -1,3 +1,48 @@
-import {env} from 'cloudflare:workers';
-export async function POST(req:Request){const f=(await req.formData()).get('photo');if(!(f instanceof File)||!['image/jpeg','image/png','image/webp','image/heic','image/heif'].includes(f.type)||f.size>10*1024*1024)return Response.json({error:'Choose a JPG, PNG, WebP or HEIC photo under 10 MB.'},{status:400});const id=crypto.randomUUID();await env.BUCKET!.put(id,await f.arrayBuffer(),{httpMetadata:{contentType:f.type}});return Response.json({url:'/api/photo?id='+id});}
-export async function GET(req:Request){const id=new URL(req.url).searchParams.get('id')||'';if(!/^[a-f0-9-]{36}$/.test(id))return new Response('Not found',{status:404});const obj=await env.BUCKET!.get(id);if(!obj)return new Response('Not found',{status:404});return new Response(obj.body,{headers:{'Content-Type':obj.httpMetadata?.contentType||'image/jpeg','Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff'}})}
+import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
+import { NextResponse } from 'next/server';
+import { isAuthenticated } from '../../../lib/auth';
+
+const ALLOWED_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+];
+
+const MAX_BYTES = 10 * 1024 * 1024;
+
+export async function POST(request: Request) {
+  if (!(await isAuthenticated())) {
+    return NextResponse.json(
+      { error: 'Please enter the circle password first.' },
+      { status: 401 }
+    );
+  }
+
+  let body: HandleUploadBody;
+  try {
+    body = (await request.json()) as HandleUploadBody;
+  } catch {
+    return NextResponse.json({ error: 'Invalid upload request.' }, { status: 400 });
+  }
+
+  try {
+    const jsonResponse = await handleUpload({
+      body,
+      request,
+      onBeforeGenerateToken: async () => ({
+        allowedContentTypes: ALLOWED_TYPES,
+        maximumSizeInBytes: MAX_BYTES,
+        addRandomSuffix: true,
+      }),
+    });
+
+    return NextResponse.json(jsonResponse);
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Photo upload failed.' },
+      { status: 400 }
+    );
+  }
+}
