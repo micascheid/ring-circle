@@ -12,3 +12,36 @@
 .profile:hover{background:#eef1ea}
 .a4{background:#d5dfe8;color:#4c6375}
 .people button:last-child:nth-child(odd){grid-column:1 / -1}
+.brief{margin-top:26px;background:white;border:1px solid #e3e6de;border-radius:12px;overflow:hidden}
+.brief-toggle{width:100%;border:0;background:transparent;padding:16px 20px;display:flex;align-items:center;gap:14px;text-align:left;min-height:64px}
+.brief-toggle:hover{background:#f7f8f3}
+.brief-icon{flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:#eaf0e4;color:#4f6956;display:grid;place-items:center}
+.brief-heading{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.brief-title-row{display:flex;align-items:center;gap:8px}
+.brief-title-row strong{font:500 20px 'Playfair Display',serif;color:#283e36}
+.brief-count{font:600 11px 'DM Sans',sans-serif;background:#e9ede5;color:#445a4c;padding:3px 8px;border-radius:999px}
+.brief-sub{font-size:13px;color:#7b8579;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brief-chevron{flex:0 0 auto;color:#7b8579;transition:transform .2s ease}
+.brief.open .brief-chevron{transform:rotate(180deg)}
+.brief-body{border-top:1px solid #eef0e9;padding:18px 20px 20px;background:#fcfcf9}
+.brief-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.brief-list li{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid #f0f2ec}
+.brief-list li:last-child{border-bottom:0}
+.brief-dot{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#839578;margin-top:9px}
+.brief-text{flex:1;min-width:0;font-size:15px;line-height:1.55;color:#34463b;overflow-wrap:anywhere;word-break:break-word;padding-top:1px}
+.brief-actions{flex:0 0 auto;display:flex;align-items:center;gap:2px;margin:-4px -6px -4px 0}
+.brief-actions button{border:0;background:transparent;color:#859182;width:38px;height:38px;border-radius:8px;display:grid;place-items:center}
+.brief-actions button:hover{background:#eef1ea;color:#283e36}
+.brief-empty{margin:2px 0 14px;font-size:14px;color:#7e877c;line-height:1.6}
+.brief-add-form{display:flex;gap:10px;margin-top:14px;align-items:stretch}
+.brief-add-form input{margin-top:0;flex:1;min-width:0;padding:11px 14px}
+.brief-add-form .primary{flex:0 0 auto;padding:11px 18px;min-height:44px}
+.brief-edit-form{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.brief-edit-form input{margin-top:0;padding:10px 12px}
+.brief-edit-actions{display:flex;gap:8px}
+.brief-save{border:0;border-radius:7px;background:#304e40;color:white;padding:8px 14px;min-height:38px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.brief-save:hover{background:#223f31}
+.brief-cancel{border:1px solid #dce1d4;border-radius:7px;background:white;color:#627064;padding:8px 14px;min-height:38px;font-size:13px}
+.brief-cancel:hover{background:#f3f5ef}
+.brief-footer{margin:12px 0 0;font-size:12px;color:#939b8a}
+@media(max-width:760px){.brief{margin-top:20px}.brief-toggle{padding:14px 16px;gap:12px}.brief-title-row strong{font-size:18px}.brief-body{padding:14px 16px 16px}.brief-add-form{flex-direction:column}.brief-add-form .primary{width:100%}.brief-actions button{width:40px;height:40px}}

@@ -5,18 +5,24 @@ import Link from 'next/link';
 import { upload } from '@vercel/blob/client';
 import {
   Camera,
+  Check,
+  ChevronDown,
   Diamond,
   ExternalLink,
   Heart,
   Lock,
   LogOut,
   MessageCircle,
+  Pencil,
   Plus,
+  Sparkles,
   Star,
+  Trash2,
   X,
 } from 'lucide-react';
 
 const people = ['Oliviah', 'Taylor', 'Olivia', 'Mica', 'Tahna'];
+const NOTES_EDITOR = 'Mica';
 const ALLOWED_PHOTO_TYPES = [
   'image/jpeg',
   'image/png',
@@ -42,6 +48,12 @@ type Comment = {
   body: string;
   created: number;
 };
+type Learning = {
+  id: string;
+  body: string;
+  created: number;
+  updated: number;
+};
 
 export default function Home() {
   const [authChecked, setAuthChecked] = useState(false);
@@ -55,7 +67,8 @@ export default function Home() {
     rings: Ring[];
     ratings: Rating[];
     comments: Comment[];
-  }>({ rings: [], ratings: [], comments: [] });
+    learnings: Learning[];
+  }>({ rings: [], ratings: [], comments: [], learnings: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [modal, setModal] = useState(false);
@@ -63,6 +76,13 @@ export default function Home() {
   const [filter, setFilter] = useState('All rings');
   const [sort, setSort] = useState('Newest first');
   const [busy, setBusy] = useState(false);
+
+  const [briefOpen, setBriefOpen] = useState(false);
+  const [newLearning, setNewLearning] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingBody, setEditingBody] = useState('');
+
+  const canEditNotes = person === NOTES_EDITOR;
 
   const load = useCallback(async () => {
     try {
@@ -75,10 +95,16 @@ export default function Home() {
         rings: Ring[];
         ratings: Rating[];
         comments: Comment[];
+        learnings?: Learning[];
         error?: string;
       };
       if (!r.ok) throw Error(j.error);
-      setData(j);
+      setData({
+        rings: j.rings,
+        ratings: j.ratings,
+        comments: j.comments,
+        learnings: j.learnings ?? [],
+      });
       setError('');
     } catch (e) {
       setError(String(e instanceof Error ? e.message : e));
@@ -127,6 +153,8 @@ export default function Home() {
 
   function login(p: string) {
     setPerson(p);
+    setEditingId(null);
+    setEditingBody('');
     if (p) {
       localStorage.setItem('ring-person', p);
     } else {
@@ -162,9 +190,10 @@ export default function Home() {
   async function lockSite() {
     await fetch('/api/auth', { method: 'DELETE' });
     login('');
-    setData({ rings: [], ratings: [], comments: [] });
+    setData({ rings: [], ratings: [], comments: [], learnings: [] });
     setModal(false);
     setDetail(null);
+    setBriefOpen(false);
     setAuthed(false);
   }
 
@@ -272,6 +301,184 @@ export default function Home() {
           </div>
           <Diamond className="hero-gem" strokeWidth={0.6} />
         </section>
+
+        {authed && (
+          <section className={'brief' + (briefOpen ? ' open' : '')}>
+            <button
+              type="button"
+              className="brief-toggle"
+              aria-expanded={briefOpen}
+              onClick={() => setBriefOpen((o) => !o)}
+            >
+              <span className="brief-icon">
+                <Sparkles size={17} />
+              </span>
+              <span className="brief-heading">
+                <span className="brief-title-row">
+                  <strong>What we know so far</strong>
+                  <span className="brief-count">{data.learnings.length}</span>
+                </span>
+                <span className="brief-sub">
+                  {data.learnings.length
+                    ? briefOpen
+                      ? canEditNotes
+                        ? 'Your running notes on what she loves'
+                        : 'Mica’s running notes on what she loves'
+                      : data.learnings[0].body
+                    : canEditNotes
+                      ? 'Tap to add clues, preferences, and sizing'
+                      : 'Mica’s running notes on what she loves'}
+                </span>
+              </span>
+              <ChevronDown size={19} className="brief-chevron" />
+            </button>
+
+            {briefOpen && (
+              <div className="brief-body">
+                {data.learnings.length ? (
+                  <ul className="brief-list">
+                    {data.learnings.map((item) => (
+                      <li key={item.id}>
+                        {canEditNotes && editingId === item.id ? (
+                          <form
+                            className="brief-edit-form"
+                            onSubmit={async (e) => {
+                              e.preventDefault();
+                              const trimmed = editingBody.trim();
+                              if (!trimmed) return;
+                              if (
+                                await save({
+                                  action: 'edit-learning',
+                                  id: item.id,
+                                  body: trimmed,
+                                })
+                              ) {
+                                setEditingId(null);
+                                setEditingBody('');
+                              }
+                            }}
+                          >
+                            <input
+                              value={editingBody}
+                              onChange={(e) => setEditingBody(e.target.value)}
+                              maxLength={500}
+                              autoFocus
+                              aria-label="Edit ring note"
+                              onKeyDown={(e) => {
+                                if (e.key === 'Escape') {
+                                  setEditingId(null);
+                                  setEditingBody('');
+                                }
+                              }}
+                            />
+                            <div className="brief-edit-actions">
+                              <button
+                                type="submit"
+                                className="brief-save"
+                                disabled={busy || !editingBody.trim()}
+                                aria-label="Save note"
+                              >
+                                <Check size={16} /> Save
+                              </button>
+                              <button
+                                type="button"
+                                className="brief-cancel"
+                                onClick={() => {
+                                  setEditingId(null);
+                                  setEditingBody('');
+                                }}
+                                aria-label="Cancel editing"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <>
+                            <span className="brief-dot" aria-hidden="true" />
+                            <span className="brief-text">{item.body}</span>
+                            {canEditNotes && (
+                              <span className="brief-actions">
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  aria-label={'Edit note: ' + item.body}
+                                  title="Edit"
+                                  onClick={() => {
+                                    setEditingId(item.id);
+                                    setEditingBody(item.body);
+                                  }}
+                                >
+                                  <Pencil size={15} />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  aria-label={'Delete note: ' + item.body}
+                                  title="Delete"
+                                  onClick={() =>
+                                    save({
+                                      action: 'delete-learning',
+                                      id: item.id,
+                                    })
+                                  }
+                                >
+                                  <Trash2 size={15} />
+                                </button>
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="brief-empty">
+                    {canEditNotes
+                      ? 'Start jotting down what we learn — shapes, metals, sizing, or hints she drops.'
+                      : 'Mica hasn’t added any notes just yet — check back as clues come in.'}
+                  </p>
+                )}
+
+                {canEditNotes ? (
+                  <form
+                    className="brief-add-form"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const trimmed = newLearning.trim();
+                      if (!trimmed) return;
+                      if (
+                        await save({
+                          action: 'add-learning',
+                          body: trimmed,
+                        })
+                      ) {
+                        setNewLearning('');
+                      }
+                    }}
+                  >
+                    <input
+                      value={newLearning}
+                      onChange={(e) => setNewLearning(e.target.value)}
+                      maxLength={500}
+                      placeholder="Add something we learned (e.g. yellow gold, oval cut)…"
+                      aria-label="Add a ring note"
+                    />
+                    <button
+                      type="submit"
+                      className="primary"
+                      disabled={busy || !newLearning.trim()}
+                    >
+                      <Plus size={17} /> Add
+                    </button>
+                  </form>
+                ) : (
+                  <p className="brief-footer">Maintained by Mica</p>
+                )}
+              </div>
+            )}
+          </section>
+        )}
 
         <section className="board">
           <div className="board-title">

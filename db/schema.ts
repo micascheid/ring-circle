@@ -27,3 +27,10 @@ export const comments = pgTable('comments', {
   body: text('body').notNull(),
   created: bigint('created', { mode: 'number' }).notNull(),
 });
+
+export const learnings = pgTable('learnings', {
+  id: text('id').primaryKey(),
+  body: text('body').notNull(),
+  created: bigint('created', { mode: 'number' }).notNull(),
+  updated: bigint('updated', { mode: 'number' }).notNull(),
+});
