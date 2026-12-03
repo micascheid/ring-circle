@@ -10,3 +10,5 @@
 .text-link:hover{color:#304e40}
 .profile{padding:6px 10px;border-radius:999px}
 .profile:hover{background:#eef1ea}
+.a4{background:#d5dfe8;color:#4c6375}
+.people button:last-child:nth-child(odd){grid-column:1 / -1}

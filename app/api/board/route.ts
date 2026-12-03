@@ -5,7 +5,7 @@ import { isAuthenticated } from '../../../lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-const people = ['Oliviah', 'Taylor', 'Olivia', 'Mica'];
+const people = ['Oliviah', 'Taylor', 'Olivia', 'Mica', 'Tahna'];
 
 export async function GET() {
   if (!(await isAuthenticated())) {

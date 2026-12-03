@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 
-const people = ['Oliviah', 'Taylor', 'Olivia', 'Mica'];
+const people = ['Oliviah', 'Taylor', 'Olivia', 'Mica', 'Tahna'];
 const ALLOWED_PHOTO_TYPES = [
   'image/jpeg',
   'image/png',
@@ -260,7 +260,7 @@ export default function Home() {
                   </span>
                 ))}
               </div>
-              <span>Four of us. One secret mission.</span>
+              <span>Five of us. One secret mission.</span>
             </div>
             <button
               className="primary"
